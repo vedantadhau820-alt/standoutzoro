@@ -711,13 +711,12 @@ async function createCustomCard() {
 
     const costRanges = {
 
+        E: { min: 5, max: 14 },
         D: { min: 15, max: 24 },
         C: { min: 25, max: 49 },
         B: { min: 50, max: 79 },
-        X: { min: 69, max: 69 },
         A: { min: 80, max: 150 },
-        S: { min: 151, max: 200 },
-        SS: { min: 151, max: 200 }
+        S: { min: 151, max: 200 }
 
     };
 
@@ -1009,6 +1008,11 @@ function updateCustomCardCostRange() {
 
     const ranges = {
 
+        E: {
+            min: 5,
+            max: 14
+        },
+
         D: {
             min: 15,
             max: 24
@@ -1023,10 +1027,6 @@ function updateCustomCardCostRange() {
             min: 50,
             max: 79
         },
-        X: {
-            min: 69,
-            max: 69
-        },
 
         A: {
             min: 80,
@@ -1034,10 +1034,6 @@ function updateCustomCardCostRange() {
         },
 
         S: {
-            min: 151,
-            max: 200
-        },
-        SS: {
             min: 151,
             max: 200
         }
