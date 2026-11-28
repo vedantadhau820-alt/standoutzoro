@@ -59,6 +59,19 @@ function repeated(points) {
     missions = saved.map(s => mission(s.dataset,s.overdue,s.disabled));
     scheduler.checkMissedDeadlines(); assert.equal(window.completedMissions,points);
 }
+// Verify the day helper uses its supplied date, including the IST boundary.
+assert.equal(dailyCycle.getTodayKey(new RealDate('2026-11-27T18:29:00Z')), '2026-11-27');
+assert.equal(dailyCycle.getTodayKey(new RealDate('2026-11-27T18:30:00Z')), '2026-11-28');
+// The real bootstrap initializes dailyCycle before loading saved missions.
+// This must not register an independent load handler or replace scheduler polling.
+const pollBefore = callbacks.poll;
+const loadBefore = callbacks.load;
+setup({}, {count:10});
+dailyCycle.initialize();
+assert.equal(callbacks.poll, pollBefore);
+assert.equal(callbacks.load, loadBefore);
+assert.equal(window.lastImprovementDate, '2026-11-27');
+assert.equal(window.dailyImprovementCount, 10);
 let li = setup({ deducted: 'true', overdueNotified: 'true' },{points:99});
 scheduler.refreshRecurringMissions(); fresh(li,99); repeated(99);
 li = setup(); scheduler.refreshRecurringMissions(); fresh(li,99); repeated(99);
@@ -75,4 +88,4 @@ li = setup({deducted:'true'},{points:99,time:'2026-11-27T23:00:00+05:30'}); sche
 li = setup({repeat:'weekly',repeatKey:'2026-11-08',deadline:'2026-11-13T18:00'},{date:'2026-11-13',time:'2026-11-29T08:00:00+05:30'}); scheduler.checkMissedDeadlines(); fresh(li,99,'2026-12-04T18:00','2026-11-29'); repeated(99);
 li = setup({repeat:'monthly',repeatKey:'2026-10',deadline:'2026-10-31T18:00'},{date:'2026-10-31'}); scheduler.checkMissedDeadlines(); fresh(li,99,'2026-11-30T18:00','2026-11'); repeated(99);
 li = setup({deadline:'2026-11-30T18:00'}); scheduler.checkMissedDeadlines(); fresh(li,100,'2026-11-30T18:00'); repeated(100);
-console.log('PASS: 14 mission rollover scenarios (including repeat checks and simulated reloads).');
+console.log('PASS: 14 mission rollover scenarios, IST boundary and bootstrap ordering checks.');

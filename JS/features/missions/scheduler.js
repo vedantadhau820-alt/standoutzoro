@@ -1,5 +1,5 @@
 import { shouldApplyMissionFailurePenalty } from "./progression.js";
-import { getTodayKey as dayKey } from "../data/daily-cycle.js";
+import { getTodayKey as dayKey, enforceDailyReset } from "../data/daily-cycle.js";
 
 /**
  * Mission scheduling feature.
@@ -238,7 +238,7 @@ function checkMissedDeadlines(now = Date.now()) {
     if (changed) window.saveData?.();
 
     // Reset today's allowance only once prior occurrences are settled.
-    window.enforceDailyReset?.();
+    enforceDailyReset(new Date(now));
 
     // Check only the refreshed/current occurrence. A newly due task can still
     // fail today, but yesterday's deadline and flags cannot carry over.

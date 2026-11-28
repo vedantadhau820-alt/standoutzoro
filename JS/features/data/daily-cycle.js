@@ -1,18 +1,20 @@
 /**
  * India Standard Time date utilities and the daily improvement-counter reset.
- * Existing storage keys and the legacy 60-second reset check are preserved.
+ * Existing storage keys are preserved. The mission scheduler orders daily rollover.
  */
 export function getISTDate() {
     return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
 }
 
-export function getTodayKey() {
-    return new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Kolkata",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).format(new Date());
+const dayFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+});
+
+// Accept the occurrence date, not just the current clock time.
+export function getTodayKey(date = new Date()) {
+    const parts = dayFormatter.formatToParts(date);
+    const part = type => parts.find(item => item.type === type).value;
+    return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 // Daily improvement state lives with the IST daily-cycle feature. The window
@@ -53,14 +55,17 @@ Object.defineProperties(window, {
     }
 });
 
-export function enforceDailyReset() {
-    const today = getTodayKey();
+export function enforceDailyReset(date = new Date()) {
+    const today = getTodayKey(date);
     if (window.lastImprovementDate !== today) {
         window.dailyImprovementCount = 0;
         window.lastImprovementDate = today;
         localStorage.setItem("dailyImprovementCount", "0");
         localStorage.setItem("lastImprovementDate", today);
         console.log("✅ Daily reset enforced:", today);
+    }
+    if (!localStorage.getItem("lastImprovementDate")) {
+        localStorage.setItem("lastImprovementDate", today);
     }
     if (typeof window.updateMissionProgressCounters === "function") {
         window.updateMissionProgressCounters();
@@ -71,8 +76,8 @@ let initialized = false;
 export function initializeDailyCycle() {
     if (initialized) return;
     initialized = true;
-    window.addEventListener("load", enforceDailyReset, { once: true });
-    window.setInterval(enforceDailyReset, 60 * 1000);
+    // Startup loads persisted missions, then the scheduler settles expired
+    // occurrences before resetting the counter. No competing reset timer.
 }
 
 export const dailyCycle = Object.freeze({
