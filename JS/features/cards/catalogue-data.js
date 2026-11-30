@@ -1672,8 +1672,8 @@ image: "Images/SS14.jpg" },
    { id: "Ravana", title: "Ravan", grade: "w", quote: "No Force In The Universe Can Break My Will, I Bow Only To My Own Principles.", cost: 230, image: "Images/Ravana.gif", limited: true, expiresAt: "2026-11-30T23:29:30Z" },
    { id: "Raje", title: "Raje", grade: "w", quote: "Dharmo Rakshati Rakshitah.", cost: 50, image: "Images/Raje.jpeg", limited: true, expiresAt: "2026-11-08T23:29:30Z", specialCard: true, specialPower: "discount" },
    { id: "Doom", title: "Doctor Doom", grade: "w", quote: "Hell Answers To Me, As I Am Doom.", cost: 200, image: "Images/doom.gif", limited: true, expiresAt: "2026-12-31T23:29:30Z" },
-   { id: "Loki", title: "God Of Stories", grade: "w", quote: "I Know What Kind Of God I Need To Be.", cost: 200, image: "Images/loki.jpeg", limited: true, expiresAt: "2026-12-31T23:29:30Z"},
-   { id: "Panchayat", title: "Panchayat", grade: "w", quote: "Ayy Sasur !", cost: 200, image: "Images/panchayat.jpeg", limited: true, expiresAt: "2026-12-30T23:29:31Z" },
+   { id: "Loki", title: "God Of Stories", grade: "w", quote: "I Know What Kind Of God I Need To Be.", cost: 200, image: "Images/loki.gif", limited: true, expiresAt: "2026-12-31T23:29:30Z"},
+   { id: "Panchayat", title: "Panchayat", grade: "w", quote: "Ayy Sasur !", cost: 200, image: "Images/panchayat.gif", limited: true, expiresAt: "2026-12-30T23:29:31Z" },
    
 
    
