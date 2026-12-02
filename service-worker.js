@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.7-Zoro-Daily-Rollover-Fix";
+const CACHE_NAME = "standout-v2.8-Zoro-Deadline-Occurrence-Fix";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.

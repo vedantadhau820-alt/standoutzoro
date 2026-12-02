@@ -218,10 +218,13 @@ function checkMissedDeadlines(now = Date.now()) {
         const deadlineTime = li.dataset.deadline ? new Date(li.dataset.deadline).getTime() : NaN;
         const deadlineDate = Number.isFinite(deadlineTime) ? new Date(deadlineTime) : null;
         const currentKey = getRepeatKey(new Date(now), repeat);
-        const staleDeadline = deadlineDate && repeat !== "none" &&
-            getRepeatKey(deadlineDate, repeat) < currentKey;
-        const staleOccurrence = repeat !== "none" &&
-            ((li.dataset.repeatKey && li.dataset.repeatKey < currentKey) || staleDeadline);
+        // A dated recurrence belongs to the period of its actual deadline,
+        // not the period in which it was created or last edited. In particular,
+        // midnight must not reopen a completed task due later that morning.
+        const occurrenceKey = deadlineDate
+            ? getRepeatKey(deadlineDate, repeat)
+            : (li.dataset.repeatKey || currentKey);
+        const staleOccurrence = repeat !== "none" && occurrenceKey < currentKey;
 
         if (deadlineDate && deadlineTime <= now && dayKey(deadlineDate) < today) {
             processMissionDeadline(li, now, { silent: !!staleOccurrence });
@@ -230,8 +233,9 @@ function checkMissedDeadlines(now = Date.now()) {
         if (staleOccurrence) {
             resetRecurringMission(li, currentKey);
             changed = true;
-        } else if (repeat !== "none" && !li.dataset.repeatKey) {
-            li.dataset.repeatKey = currentKey;
+        } else if (repeat !== "none" && li.dataset.repeatKey !== occurrenceKey) {
+            // Repair older saved creation-based keys without clearing state.
+            li.dataset.repeatKey = occurrenceKey;
             changed = true;
         }
     }
