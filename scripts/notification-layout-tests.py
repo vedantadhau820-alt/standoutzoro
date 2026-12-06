@@ -15,8 +15,11 @@ with sync_playwright() as p:
         page.set_content('<html><head><style>'+css+'.top-nav-action-icon{display:inline-block;width:19px;height:19px;}</style></head><body>'+header+bottom+inbox+'</body></html>')
         page.evaluate('''() => { window.store=new Map(); window.clock=new Date(2026,11,5,2); }''')
         page.add_script_tag(content=module+'''\nwindow.inbox=initializeNotifications({storage:{local:{get:k=>store.get(k),getJSON:(k,d)=>store.has(k)?JSON.parse(store.get(k)):d,set:(k,v)=>store.set(k,String(v)),setJSON:(k,v)=>store.set(k,JSON.stringify(v))}},dom:{byId:id=>document.getElementById(id)},now:()=>clock,enableCenter:false});for(let i=0;i<12;i++)pushNotification('Mission Deadline','Your scheduled mission is due within 2 hours.');''')
+        geometry = '''() => [...document.querySelectorAll('.top-navbar, .nav-left, .nav-right, .top-nav-action, .top-nav-action-icon, .nav-img, .bottom-nav, .bottom-nav button')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height,getComputedStyle(e).fontSize]})'''
+        before=page.evaluate(geometry)
         page.locator('#notifyBell').click()
         page.wait_for_timeout(210)
+        assert page.evaluate(geometry)==before, (width,height,"navbar geometry changed")
         m=page.evaluate('''() => {const d=document.querySelector('#notificationDrawer'),l=document.querySelector('#notificationList'),nav=document.querySelector('.nav-left'),actions=document.querySelector('.nav-right'),r=e=>e.getBoundingClientRect();return {drawer:r(d).height,list:r(l).height,scroll:l.scrollHeight>l.clientHeight,scrollbar:getComputedStyle(l).scrollbarWidth,horizontal:l.scrollWidth>l.clientWidth,overlap:r(nav).right>r(actions).left+1}}''')
         assert m['list']/m['drawer']>=.60, m
         assert m['scroll'] and m['scrollbar']=='none' and not m['horizontal'],m
