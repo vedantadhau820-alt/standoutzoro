@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.7-New Daily Challengs";
+const CACHE_NAME = "standout-v2.9";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -62,6 +62,7 @@ const APP_SHELL = [
   "/CSS/season.css",
   "/CSS/mastery.css",
   "/CSS/drop-info.css",
+  "/CSS/legacy-profile.css",
 
   // JS
   "/JS/features/cards/catalogue-data.js",
@@ -85,6 +86,8 @@ const APP_SHELL = [
   "/JS/features/season/season-state.js",
   "/JS/features/season/season-progression.js",
   "/JS/features/season/season-ui.js",
+  "/JS/features/legacy/model.js",
+  "/JS/features/legacy/ui.js",
   "/JS/features/mastery/mastery.js",
   "/JS/drop-info.js",
 
