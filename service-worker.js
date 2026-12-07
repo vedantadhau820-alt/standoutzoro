@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.9 beta";
+const CACHE_NAME = "standout-v2.9 beta ";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -13,7 +13,7 @@ const FONT_AWESOME_CACHE =
   "standout-fontawesome-v2";
 
 const BACKGROUND_CACHE =
-  "standout-background-v5";
+  "standout-background-v4";
 
 const WELCOME_CACHE =
   "standout-welcome-v1";
@@ -173,6 +173,7 @@ const BACKGROUND_ASSETS = [
   "/Music/m5.mp3",
   "/Music/m6.mp3",
   "/Music/CardMint.mp3",
+  "/Music/victiory.mp3",
   "/Music/DailyChallenge.mp3",
   "/AchievedGoal.mp4",
   "/badges/aug-2026.png",
