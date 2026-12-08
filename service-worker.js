@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v3.0 beta";
+const CACHE_NAME = "standout-v3.0-beta";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -13,7 +13,7 @@ const FONT_AWESOME_CACHE =
   "standout-fontawesome-v2";
 
 const BACKGROUND_CACHE =
-  "standout-background-v6";
+  "standout-background-v5";
 
 const WELCOME_CACHE =
   "standout-welcome-v1";
