@@ -175,6 +175,7 @@ const BACKGROUND_ASSETS = [
   "/Music/m6.mp3",
   "/Music/CardMint.mp3",
   "/Music/victiory.mp3",
+  "/Music/worthy.mp3",
   "/Music/DailyChallenge.mp3",
   "/AchievedGoal.mp4",
   "/badges/aug-2026.png",
