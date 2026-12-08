@@ -44,12 +44,28 @@ export function renderSeasonUI({
 
     countdownUpdater(season, documentRef);
 
+    // Claimed card rewards can be recovered through the existing claim handler.
+    // Never reopen claimed IP, badge or achievement rewards.
+    let ownedCards = null;
+    try {
+        const saved = JSON.parse(localStorage.getItem("ownedCards") || "{}");
+        if (saved && typeof saved === "object" && !Array.isArray(saved)) ownedCards = saved;
+    } catch (error) { console.warn("Could not check season card ownership", error); }
+    const needsCardRecovery = level => {
+        const config = season.rewards?.[level];
+        const reward = state.rewards[level];
+        return !!(ownedCards && reward?.unlocked && reward?.claimed && config?.id &&
+            (config.type === "card" || config.type === "exclusive-card") &&
+            !Object.prototype.hasOwnProperty.call(ownedCards, config.id));
+    };
+
     // Direct claim buttons mirror actual saved reward state.
     documentRef.querySelectorAll("[data-season-preview-level]").forEach(element => {
         const level = Number(element.dataset.seasonPreviewLevel);
         const reward = state.rewards[level];
         const unlocked = !!reward?.unlocked;
-        const claimed = !!reward?.claimed;
+        const recover = needsCardRecovery(level);
+        const claimed = !!reward?.claimed && !recover;
         element.classList.toggle("locked", !unlocked);
         element.classList.toggle("unlocked", unlocked);
         element.classList.toggle("claimed", claimed);
@@ -60,7 +76,7 @@ export function renderSeasonUI({
         const rewardTitle = configuredReward?.type === "improvement-points"
             ? `+${configuredReward.amount} Improvement Points`
             : configuredReward?.title;
-        const label = `Level ${level}${rewardTitle ? ` — ${rewardTitle}` : ""}: ${claimed ? "claimed" : unlocked ? "tap to claim" : "locked"}`;
+        const label = `Level ${level}${rewardTitle ? ` — ${rewardTitle}` : ""}: ${recover ? "tap to recover card" : claimed ? "claimed" : unlocked ? "tap to claim" : "locked"}`;
         element.setAttribute("aria-label", label);
         element.title = label;
     });
@@ -69,7 +85,8 @@ export function renderSeasonUI({
         const level = Number(element.dataset.seasonRewardLevel);
         const rewardState = state.rewards[level];
         const unlocked = !!(rewardState && rewardState.unlocked);
-        const claimed = !!(rewardState && rewardState.claimed);
+        const recover = needsCardRecovery(level);
+        const claimed = !!(rewardState && rewardState.claimed) && !recover;
 
         element.classList.toggle("unlocked", unlocked);
         element.classList.toggle("claimed", claimed);
@@ -81,7 +98,7 @@ export function renderSeasonUI({
         if (button) {
             button.style.display = unlocked ? "" : "none";
             button.disabled = claimed;
-            button.textContent = claimed ? "CLAIMED" : "CLAIM";
+            button.textContent = recover ? "RECOVER CARD" : claimed ? "CLAIMED" : "CLAIM";
         }
 
         if (lock) {

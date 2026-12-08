@@ -13,7 +13,7 @@ const FONT_AWESOME_CACHE =
   "standout-fontawesome-v2";
 
 const BACKGROUND_CACHE =
-  "standout-background-v5";
+  "standout-background-v4";
 
 const WELCOME_CACHE =
   "standout-welcome-v1";
@@ -184,6 +184,8 @@ const BACKGROUND_ASSETS = [
   "/badges/nov-2026.png",
   "/assets/cards/season-01-ascension",
   "/assets/cards/season-01-beyond-limits",
+  "/assets/cards/season-04-2026.jpeg",
+  "/assets/cards/season-04-dhurandar.jpeg",
   "/Images/SS1.jpg",
   "/Images/SS2.jpg",
   "/Images/SS3.jpg",
