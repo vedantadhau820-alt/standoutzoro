@@ -13,7 +13,8 @@ const DEFAULT_SOUND_SETTINGS = {
     musicCard: "default",
     notification: "default",
     kitsune: "default",
-    exhibition: "default"
+    exhibition: "default",
+    mjolnir: "default"
 };
 
 
@@ -27,7 +28,8 @@ const SOUND_FILES = {
     mint: "Music/CardMint.mp3",
     dailyChallenge: "Music/DailyChallenge.mp3",
     musicCard: "Music/MusicCard.mp3",
-    exhibition: "Music/victiory.mp3"
+    exhibition: "Music/victiory.mp3",
+    mjolnir: "Music/worthy.mp3"
 };
 
 
@@ -188,7 +190,7 @@ function saveSoundSettings() {
 
 
 // Extra feature channels preserve existing notification and Kitsune master switches.
-const featureSoundTypes = new Set(["notification", "kitsune", "exhibition"]);
+const featureSoundTypes = new Set(["notification", "kitsune", "exhibition", "mjolnir"]);
 const featurePlayers = new Map();
 export function featureSoundMode(type) {
     const value = soundSettings[type];
@@ -217,14 +219,14 @@ export async function playFeatureTone(type, options = {}) {
     if (!featureSoundTypes.has(type)) return null;
     stopFeatureTone(type);
     const mode = featureSoundMode(type);
-    if (mode === "none" || (mode === "default" && type !== "exhibition")) return null;
+    if (mode === "none" || (mode === "default" && !SOUND_FILES[type])) return null;
     const player = { audio: null, timer: null };
     featurePlayers.set(type, player);
     const valid = () => featurePlayers.get(type) === player;
-    const fail = () => {
+    const fail = (error) => {
         if (!valid()) return;
         stopFeatureTone(type);
-        options.onError?.();
+        options.onError?.(error);
     };
     try {
         if (mode === "custom") {
@@ -235,7 +237,7 @@ export async function playFeatureTone(type, options = {}) {
             try { player.audio = new Audio(url); player.audio._objectUrl = url; }
             catch (error) { URL.revokeObjectURL(url); throw error; }
         } else {
-            player.audio = new Audio(SOUND_FILES.exhibition);
+            player.audio = new Audio(SOUND_FILES[type]);
         }
         const a = player.audio;
         a.volume = Math.max(0, Math.min(1, Number(options.volume ?? .7) || 0));
@@ -244,11 +246,11 @@ export async function playFeatureTone(type, options = {}) {
         a.onerror = fail;
         a.onended = () => { if (valid()) stopFeatureTone(type); };
         // Bound short effects, including pending playback, but never truncate looping music.
-        if (!a.loop) player.timer = setTimeout(() => { if (valid()) stopFeatureTone(type); }, type === "notification" ? 3000 : 5000);
+        if (!a.loop && type !== "mjolnir") player.timer = setTimeout(() => { if (valid()) stopFeatureTone(type); }, type === "notification" ? 3000 : 5000);
         await a.play();
         return valid() ? a : null;
     } catch (error) {
-        if (valid()) { console.warn("Feature sound unavailable:", type, error); fail(); }
+        if (valid()) { console.warn("Feature sound unavailable:", type, error); fail(error); }
         return null;
     }
 }
@@ -754,7 +756,8 @@ async function updateToneControls(type) {
 const extraToneRows = [
     ["notification", "Notifications", "In-app alerts · enable in notification preferences"],
     ["kitsune", "Kitsune", "Reactions · enable sound in Spirit settings"],
-    ["exhibition", "Exhibition Mode", "Looping Trophy Room music"]
+    ["exhibition", "Exhibition Mode", "Looping Trophy Room music"],
+    ["mjolnir", "Mjolnir", "Music on a successful lift"]
 ];
 function addFeatureSoundRows() {
     const host = document.getElementById("achievementTone")?.closest(".sound-settings") || document.querySelector(".sound-settings");
