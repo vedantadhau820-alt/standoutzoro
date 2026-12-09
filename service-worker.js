@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v3.0beta";
+const CACHE_NAME = "standout-v3.0beta-capsule-1796845201159";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -33,6 +33,9 @@ const FONT_AWESOME_FILES = [
 
 
 const APP_SHELL = [
+  "/JS/features/time-capsule/model.js",
+  "/JS/features/time-capsule/ui.js",
+  "/JS/features/time-capsule/time-capsule.css",
   "/JS/features/first-journey.js",
   "/",
   "/index.html",
