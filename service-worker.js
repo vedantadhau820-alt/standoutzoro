@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v3.0beta-capsule-1796845201159";
+const CACHE_NAME = "standout-v3.0beta-capsule";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
