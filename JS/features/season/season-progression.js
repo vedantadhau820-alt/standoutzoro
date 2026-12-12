@@ -10,7 +10,8 @@ export function calculateSeasonXPProgression(state, amount, season = SEASON) {
     if (!Number.isFinite(xp) || xp <= 0) return null;
 
     const oldLevel = calculateSeasonLevel(state.xp, season);
-    const nextXP = Math.max(0, Math.floor(state.xp + xp));
+    const cap = season.maxLevel * season.xpPerLevel;
+    const nextXP = Math.min(cap, Math.max(0, Math.floor((Number(state.xp) || 0) + xp)));
     const newLevel = calculateSeasonLevel(nextXP, season);
 
     return {
@@ -41,13 +42,8 @@ export function calculateSeasonProgress(state, season = SEASON) {
     const level = state.level;
 
     if (level >= season.maxLevel) {
-        return {
-            level,
-            xp: state.xp,
-            currentXP: season.xpPerLevel,
-            requiredXP: season.xpPerLevel,
-            percentage: 100
-        };
+        const currentXP = Math.min(season.xpPerLevel, Math.max(0, state.xp - (season.maxLevel - 1) * season.xpPerLevel));
+        return { level, xp: state.xp, currentXP, requiredXP: season.xpPerLevel, percentage: 100 * currentXP / season.xpPerLevel };
     }
 
     const levelStartXP = (level - 1) * season.xpPerLevel;

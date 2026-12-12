@@ -25,6 +25,7 @@ export function loadSeasonState({
         return {
             ...createDefaultSeasonState(season),
             ...parsed,
+            xp: Math.min(season.maxLevel * season.xpPerLevel, Math.max(0, Math.floor(Number(parsed.xp) || 0))),
             rewards: parsed.rewards && typeof parsed.rewards === "object"
                 ? parsed.rewards
                 : {}

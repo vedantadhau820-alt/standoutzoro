@@ -1,3 +1,5 @@
+import { SEASON_SONGS } from './music-disc/season-songs.js';
+import { createMediaPriority } from './music-disc/audio-priority.js';
 /* StandOut: welcome music and reward-only song collection. */
 const THEME = {id:'welcome',title:'Welcome Theme',file:'Music/welcome-theme.mp3'};
 // Future releases: add stable song IDs and files here, then call awardSong(id)
@@ -8,8 +10,10 @@ const OWNED_KEY = 'standout_music_rewards_v1';
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 function owned(){const v=read(OWNED_KEY,[]);return Array.isArray(v)?v:[];}
-function earnedSongs(){const ids=owned();return REWARD_SONGS.filter(s=>ids.includes(s.id));}
-export function awardSong(id){if(!REWARD_SONGS.some(s=>s.id===id))return false;const ids=owned();if(ids.includes(id))return true;write(OWNED_KEY,[...ids,id]);window.dispatchEvent(new Event('standout:music-reward'));return owned().includes(id);}
+function allRewardSongs(){return [...REWARD_SONGS,...SEASON_SONGS].filter((s,i,a)=>a.findIndex(x=>x.id===s.id)===i);}
+export function hasRewardSong(id){return owned().includes(id);}
+function earnedSongs(){const ids=owned();return allRewardSongs().filter(s=>ids.includes(s.id));}
+export function awardSong(id){if(!allRewardSongs().some(s=>s.id===id))return false;const ids=owned();if(ids.includes(id))return true;write(OWNED_KEY,[...ids,id]);window.dispatchEvent(new Event('standout:music-reward'));return owned().includes(id);}
 function element(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
 function button(cls,text,fn){const el=element('button',cls,text);el.type='button';el.addEventListener('click',fn);return el;}
 function installWelcomeMusic(){
@@ -20,6 +24,7 @@ function installWelcomeMusic(){
   let visible=prefs.visible!==false, entered=!intro, armed=false, wantsMusic=visible, unavailable=false, objectURL=null, generation=0;
   let track=earnedSongs().find(s=>s.id===prefs.song)||THEME;
   const audio=new Audio();audio.preload='auto';audio.loop=true;audio.volume=.35;
+  let priority=null;const blocked=()=>!!priority?.isBlocked();
   const disc=element('button');disc.id='so-welcome-disc';disc.type='button';disc.hidden=true;
   disc.innerHTML='<span class="so-disc-record" aria-hidden="true"><span class="so-disc-label"><span></span></span></span><span class="so-disc-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 3.5 12 8 5 12.5Z" fill="currentColor"/></svg></span>';
   document.body.append(disc);
@@ -41,13 +46,13 @@ function installWelcomeMusic(){
   const inFocus=()=>!!focus&&!focus.hidden&&getComputedStyle(focus).display!=='none';
   function save(){write(PREF_KEY,{visible,song:track.id});}
   function update(){
-    const playing=entered&&visible&&!audio.paused&&!audio.ended&&!unavailable&&!inFocus();
+    const playing=entered&&visible&&!audio.paused&&!audio.ended&&!unavailable&&!inFocus()&&!blocked();
     disc.hidden=!entered||!visible||inFocus();disc.dataset.playing=String(playing);disc.dataset.unavailable=String(unavailable);
-    const label=unavailable?'Music unavailable; hold to open library':playing?'Pause music; hold for library':'Play music; hold for library';disc.setAttribute('aria-label',label);disc.title=label;
+    const label=unavailable?'Music unavailable; hold to open library':blocked()&&wantsMusic?'Music paused for other audio; tap to cancel resume':playing?'Pause music; hold for library':'Play music; hold for library';disc.setAttribute('aria-label',label);disc.title=label;
     if(accountButton){accountButton.textContent=visible?'Hide':'Show';accountButton.setAttribute('aria-pressed',String(visible));accountStatus.textContent=visible?'Floating player is visible':'Floating player is hidden';}
-    if(dialog.open){trackName.textContent=track.title;trackName.title=track.title;now.textContent=unavailable?'Unavailable':playing?'Playing':'Paused';current.dataset.playing=String(playing);}
+    if(dialog.open){trackName.textContent=track.title;trackName.title=track.title;now.textContent=unavailable?'Unavailable':playing?'Playing':blocked()&&wantsMusic?'Waiting for other audio':'Paused';current.dataset.playing=String(playing);}
   }
-  function play(){if(!entered||!visible||!wantsMusic||inFocus())return;audio.muted=false;try{Promise.resolve(audio.play()).then(()=>{if(!visible||!wantsMusic||inFocus())audio.pause();update();}).catch(update);}catch{update();}}
+  function play(){if(!entered||!visible||!wantsMusic||inFocus()||blocked()||unavailable)return;audio.muted=false;try{Promise.resolve(audio.play()).then(()=>{if(!visible||!wantsMusic||inFocus()||blocked())audio.pause();update();}).catch(update);}catch{update();}}
   function setVisible(value){visible=!!value;wantsMusic=false;audio.pause();save();update();}
   function loadTrack(next){
     const token=++generation;audio.pause();if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null;}track=next;unavailable=false;
@@ -68,14 +73,15 @@ function installWelcomeMusic(){
     update();
   }
   function openLibrary(){if(!visible||!entered||inFocus())return;renderLibrary();if(!dialog.open)dialog.showModal();update();}
-  function syncFocus(){if(inFocus()){audio.pause();if(dialog.open)dialog.close();}else if(entered&&visible&&wantsMusic&&!unavailable&&audio.paused)play();update();}
+  function syncFocus(){if(inFocus()){audio.pause();if(dialog.open)dialog.close();}else if(blocked()){audio.pause();}else if(entered&&visible&&wantsMusic&&!unavailable&&audio.paused)play();update();}
+  priority=createMediaPriority(audio,{onInterrupt:()=>{audio.pause();update();},onClear:syncFocus});
   let observer;
   function enter(){if(!armed||entered||intro?.isConnected)return;entered=true;observer?.disconnect();try{audio.currentTime=0;}catch{}update();play();}
   if(intro){observer=new MutationObserver(enter);observer.observe(document.body,{childList:true,subtree:true});}
   loadTrack(track);
   if(ready)ready.addEventListener('click',()=>{
     if(ready.disabled||armed)return;armed=true;
-    if(visible&&wantsMusic){audio.muted=true;try{Promise.resolve(audio.play()).then(()=>{if(!entered||!visible||!wantsMusic||inFocus()){audio.pause();if(!entered)try{audio.currentTime=0;}catch{}}else play();}).catch(update);}catch{}}
+    if(visible&&wantsMusic){audio.muted=true;try{Promise.resolve(audio.play()).then(()=>{if(!entered||!visible||!wantsMusic||inFocus()||blocked()){audio.pause();if(!entered)try{audio.currentTime=0;}catch{}}else play();}).catch(update);}catch{}}
     enter();
   },{capture:true});
   // Tap toggles playback; holding for 550ms opens the library. Do not let
@@ -91,7 +97,7 @@ function installWelcomeMusic(){
     if(suppressClick&&e.detail!==0){suppressClick=false;return;}suppressClick=false;
     if(!entered||!visible||dialog.open)return;
     if(unavailable){unavailable=false;audio.load();wantsMusic=true;play();}
-    else if(!audio.paused){wantsMusic=false;audio.pause();}else{wantsMusic=true;play();}update();
+    else if(!audio.paused||(blocked()&&wantsMusic)){wantsMusic=false;audio.pause();}else{wantsMusic=true;play();}update();
   });
   for(const ev of ['play','playing','pause','ended','waiting','canplay'])audio.addEventListener(ev,update);
   audio.addEventListener('error',()=>{unavailable=true;update();});audio.addEventListener('canplay',()=>{unavailable=false;update();});

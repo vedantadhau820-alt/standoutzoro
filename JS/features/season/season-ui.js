@@ -11,7 +11,7 @@ export function renderSeasonUI({
     countdownUpdater = updateSeasonCountdown
 }) {
     documentRef.querySelectorAll(".season-status").forEach(element => {
-        if (state.completed) {
+        if (state.completed || (started && Number(state.xp) >= season.maxLevel * season.xpPerLevel)) {
             element.textContent = "COMPLETED";
         } else if (!started) {
             element.textContent = "ARIVING";
@@ -29,7 +29,7 @@ export function renderSeasonUI({
     });
 
     documentRef.querySelectorAll("[data-season-progress]").forEach(element => {
-        element.textContent = progress.level >= season.maxLevel
+        element.textContent = progress.level >= season.maxLevel && progress.currentXP >= progress.requiredXP
             ? "MAX LEVEL"
             : `${progress.currentXP} / ${progress.requiredXP} XP`;
     });
