@@ -1,5 +1,5 @@
 /* STANDOUT SUPER POWERS */
-const CACHE_NAME = "standout-v3.0 beta-welcome-disc-season-music-1797067946245";
+const CACHE_NAME = "standout-v3.0beta-welcome-disc-season-music-1797067946245";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
