@@ -44,28 +44,19 @@ export function renderSeasonUI({
 
     countdownUpdater(season, documentRef);
 
-    // Claimed card rewards can be recovered through the existing claim handler.
-    // Never reopen claimed IP, badge or achievement rewards.
-    let ownedCards = null;
-    try {
-        const saved = JSON.parse(localStorage.getItem("ownedCards") || "{}");
-        if (saved && typeof saved === "object" && !Array.isArray(saved)) ownedCards = saved;
-    } catch (error) { console.warn("Could not check season card ownership", error); }
-    const needsCardRecovery = level => {
-        const config = season.rewards?.[level];
-        const reward = state.rewards[level];
-        return !!(ownedCards && reward?.unlocked && reward?.claimed && config?.id &&
-            (config.type === "card" || config.type === "exclusive-card") &&
-            !Object.prototype.hasOwnProperty.call(ownedCards, config.id));
-    };
-
+    for(const track of documentRef.querySelectorAll('.season-reward-track')){
+        const levels=Object.keys(season.rewards||{}).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=season.maxLevel+1).sort((a,b)=>a-b);
+        const signature=levels.join(',');
+        if(track.dataset.rewardLayout!==signature){track.replaceChildren();track.dataset.rewardLayout=signature;track.style.flexWrap='wrap';track.style.gridTemplateColumns='repeat(auto-fit,minmax(54px,1fr))';
+            for(const level of levels){const btn=documentRef.createElement('button');btn.type='button';btn.className='season-milestone locked';btn.dataset.seasonPreviewLevel=level;btn.dataset.seasonClaim=level;const icon=documentRef.createElement('i');icon.className='fas fa-lock';icon.setAttribute('aria-hidden','true');const label=documentRef.createElement('span');label.textContent=level===season.maxLevel+1?'Finish':`Lv. ${level}`;btn.append(icon,label);track.append(btn);}
+        }
+    }
     // Direct claim buttons mirror actual saved reward state.
     documentRef.querySelectorAll("[data-season-preview-level]").forEach(element => {
         const level = Number(element.dataset.seasonPreviewLevel);
         const reward = state.rewards[level];
         const unlocked = !!reward?.unlocked;
-        const recover = needsCardRecovery(level);
-        const claimed = !!reward?.claimed && !recover;
+        const claimed = !!reward?.claimed;
         element.classList.toggle("locked", !unlocked);
         element.classList.toggle("unlocked", unlocked);
         element.classList.toggle("claimed", claimed);
@@ -76,7 +67,7 @@ export function renderSeasonUI({
         const rewardTitle = configuredReward?.type === "improvement-points"
             ? `+${configuredReward.amount} Improvement Points`
             : configuredReward?.title;
-        const label = `Level ${level}${rewardTitle ? ` — ${rewardTitle}` : ""}: ${recover ? "tap to recover card" : claimed ? "claimed" : unlocked ? "tap to claim" : "locked"}`;
+        const label = `${level===season.maxLevel+1?"Season Completion":`Level ${level}`}${rewardTitle ? ` — ${rewardTitle}` : ""}: ${claimed ? "claimed" : unlocked ? "tap to claim" : "locked"}`;
         element.setAttribute("aria-label", label);
         element.title = label;
     });
@@ -85,8 +76,7 @@ export function renderSeasonUI({
         const level = Number(element.dataset.seasonRewardLevel);
         const rewardState = state.rewards[level];
         const unlocked = !!(rewardState && rewardState.unlocked);
-        const recover = needsCardRecovery(level);
-        const claimed = !!(rewardState && rewardState.claimed) && !recover;
+        const claimed = !!(rewardState && rewardState.claimed);
 
         element.classList.toggle("unlocked", unlocked);
         element.classList.toggle("claimed", claimed);
@@ -98,7 +88,7 @@ export function renderSeasonUI({
         if (button) {
             button.style.display = unlocked ? "" : "none";
             button.disabled = claimed;
-            button.textContent = recover ? "RECOVER CARD" : claimed ? "CLAIMED" : "CLAIM";
+            button.textContent = claimed ? "CLAIMED" : "CLAIM";
         }
 
         if (lock) {
